@@ -1,0 +1,11 @@
+<strings>
+    <string id="AppName">Soft Alarm</string>
+    <string id="Wake">Wake at</string>
+    <string id="NoAlarm">No alarm</string>
+    <string id="Linked">Phone linked</string>
+    <string id="NoLink">Open the phone app</string>
+    <string id="Later">Waiting for phone</string>
+    <string id="Rise">Time to wake up</string>
+    <string id="Snooze">START: snooze</string>
+    <string id="Quit">End the night?</string>
+</strings>

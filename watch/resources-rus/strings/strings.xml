@@ -1,0 +1,11 @@
+<strings>
+    <string id="AppName">Мягкий будильник</string>
+    <string id="Wake">Подъём в</string>
+    <string id="NoAlarm">Нет будильника</string>
+    <string id="Linked">Телефон на связи</string>
+    <string id="NoLink">Откройте на телефоне</string>
+    <string id="Later">Жду телефон</string>
+    <string id="Rise">Пора вставать</string>
+    <string id="Snooze">START: отложить</string>
+    <string id="Quit">Завершить ночь?</string>
+</strings>

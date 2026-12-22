@@ -1,0 +1,13 @@
+# Скачанные инструменты и временные файлы
+/tools/*
+!/tools/*.py
+!/tools/*.sh
+!/tools/*.java
+!/tools/hctest/
+/build/
+__pycache__/
+# Ключи подписи: никогда не публиковать
+*.keystore
+*.der
+*.pem
+*.idsig
