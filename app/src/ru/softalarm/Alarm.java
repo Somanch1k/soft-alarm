@@ -16,7 +16,7 @@ public class Alarm {
     public int hour = 7, minute = 0;
     public int days = 0;               // бит 0 = понедельник
     public String label = "";
-    public String sound = "musicbox";
+    public String sound = "morning";
     public String uri = "", uriName = "";
     public int rampMin = 30;
     public int startDb = -54;
@@ -46,7 +46,7 @@ public class Alarm {
         Alarm a = new Alarm();
         a.id = o.optInt("id"); a.enabled = o.optBoolean("enabled", true);
         a.hour = o.optInt("hour", 7); a.minute = o.optInt("minute"); a.days = o.optInt("days");
-        a.label = o.optString("label"); a.sound = o.optString("sound", a.sound);
+        a.label = o.optString("label"); a.sound = o.optString("sound", a.sound); if (Songs.OLD.contains(a.sound)) a.sound = "morning";
         a.uri = o.optString("uri"); a.uriName = o.optString("uriName");
         a.rampMin = o.optInt("rampMin", a.rampMin); a.startDb = o.optInt("startDb", a.startDb);
         a.volume = o.optInt("volume", a.volume); a.curve = o.optInt("curve", a.curve);

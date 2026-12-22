@@ -9,9 +9,8 @@ import java.util.Random;
  */
 public class Synth {
     public static final int SR = 44100;
-    public static final String[] IDS = {"musicbox", "harp", "bowls", "dawn", "birds", "ocean", "brook", "marimba"};
-    public static final String[] NAMES = {"Музыкальная шкатулка", "Арфа", "Поющие чаши", "Тёплый рассвет",
-        "Птицы на рассвете", "Океан", "Лесной ручей", "Бодрая маримба"};
+    public static final String[] IDS = {"birds", "ocean", "brook"};
+    public static final String[] NAMES = {"Птицы на рассвете", "Океан", "Лесной ручей"};
     public static final String[] SLEEP_IDS = {"rain", "ocean", "brook", "brown", "bowls"};
     public static final String[] SLEEP_NAMES = {"Дождь", "Океан", "Лесной ручей", "Мягкий шум", "Поющие чаши"};
 

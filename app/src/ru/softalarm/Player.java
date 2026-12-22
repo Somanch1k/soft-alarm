@@ -5,6 +5,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
+import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.util.Log;
 
@@ -19,10 +20,13 @@ public class Player {
         AudioAttributes at = new AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
         th = new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-            if ("file".equals(sound) && uri != null && !uri.isEmpty()) file(c, uri, at, lv);
-            // Файл удалён или ещё недоступен после перезагрузки: звучит встроенная мелодия
+            int song = Songs.IDS.indexOf(sound); boolean own = "file".equals(sound);
+            if (own && uri != null && !uri.isEmpty()) file(c, Uri.parse(uri), 0, at, lv);
+            // Своего файла нет или он ещё недоступен после перезагрузки: звучит встроенная запись
+            if (on && (own || song >= 0)) { int i = Math.max(0, song); file(c, Uri.parse("android.resource://" + c.getPackageName() + "/" + Songs.RES[i]), Songs.GAIN[i], at, lv); }
+            // Запись не проигралась: остаётся синтез, ему файлы не нужны
             while (on) {
-                try { synth("file".equals(sound) ? "musicbox" : sound, at, lv); }
+                try { synth(own || song >= 0 ? "musicbox" : sound, at, lv); }
                 catch (RuntimeException e) { Log.e("SoftAlarm", "audio", e); nap(1000); }
             }
         }, "sound");
@@ -31,24 +35,29 @@ public class Player {
 
     private static void nap(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
 
-    private void file(Context c, String uri, AudioAttributes at, Level lv) {
+    private void file(Context c, Uri uri, int gain, AudioAttributes at, Level lv) {
         MediaPlayer mp = new MediaPlayer();
+        LoudnessEnhancer up = null;
         boolean[] bad = {false};
         try {
             mp.setAudioAttributes(at);
-            mp.setDataSource(c, Uri.parse(uri));
+            mp.setDataSource(c, uri);
             mp.setLooping(true);
             mp.setOnErrorListener((m, w, e) -> bad[0] = true);
             mp.setVolume(0, 0);
-            mp.prepare(); mp.start();
+            mp.prepare();
+            if (gain > 0) try { up = new LoudnessEnhancer(mp.getAudioSessionId()); up.setTargetGain(gain * 100); up.setEnabled(true); }
+                catch (RuntimeException e) { Log.w("SoftAlarm", "gain", e); }
+            float low = gain < 0 ? (float) Math.pow(10, gain / 20.0) : 1;
+            mp.start();
             int quiet = 0;
             while (on && !bad[0] && quiet < 25) {
-                float g = lv.gain(); mp.setVolume(g, g);
+                float g = lv.gain() * low; mp.setVolume(g, g);
                 quiet = mp.isPlaying() ? 0 : quiet + 1;
                 nap(80);
             }
         } catch (Exception e) { Log.e("SoftAlarm", "file", e); }
-        finally { mp.release(); }
+        finally { if (up != null) up.release(); mp.release(); }
     }
 
     private void synth(String id, AudioAttributes at, Level lv) {

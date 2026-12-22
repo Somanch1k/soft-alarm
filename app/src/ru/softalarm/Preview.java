@@ -19,7 +19,7 @@ class Preview {
         if (RingService.running) return;
         this.cb = cb; long t0 = System.currentTimeMillis();
         Volume.set(c, a.volume);
-        final int curve = a.curve, db = a.startDb; final long len = full ? LEN : 6000;
+        final int curve = a.curve, db = a.startDb; final long len = full ? LEN : 12_000;
         player = new Player(c, a.sound, a.uri, AudioAttributes.USAGE_ALARM, new Player.Level() {
             float t() { return Math.min(1, (System.currentTimeMillis() - t0) / (float) len); }
             @Override public float progress() { return full ? t() : 0.6f; }

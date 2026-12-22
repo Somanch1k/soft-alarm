@@ -11,7 +11,7 @@
 ## Что умеет
 
 - Плавное нарастание от 5 до 60 минут, три варианта нарастания, выбор начальной и итоговой громкости
-- Восемь встроенных звуков, которые создаются прямо в приложении, или своя мелодия
+- Шесть живых записей классики, звуки природы или своя мелодия
 - Рассвет на экране, фонарик
 - Выключение удержанием, примерами, встряхиванием или числами по порядку
 - Откладывание, проверка «Вы уже встали?», пропуск одного дня, короткий сон
@@ -34,6 +34,19 @@
 - Garmin не отдаёт фазы сна приложениям на часах. Момент подъёма оценивается по пульсу и движению, это приблизительно и не медицинское измерение.
 - Если связи с часами нет, будильник звонит в обычное время.
 - Проверено в эмуляторе Android 15 и симуляторе часов. Первые ночи держите второй будильник.
+
+## Музыка
+
+Записи взяты с Wikimedia Commons без изменений. Лицензия MIT относится к коду, у музыки свои условия:
+
+| Мелодия | Исполнение | Условия |
+|---|---|---|
+| [Григ, «Утро»](https://commons.wikimedia.org/wiki/File:Musopen_-_Morning.ogg) | Musopen Symphony Orchestra | общественное достояние |
+| [Бах, Прелюдия до мажор, BWV 846](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg) | Kimiko Ishizaka | CC0 |
+| [Бах, Ария из «Гольдберг-вариаций»](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_32_-_Aria_da_Capo_Fine.ogg) | Kimiko Ishizaka | CC0 |
+| [Шопен, Ноктюрн, соч. 15 № 2](https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg) | Musopen | CC0 |
+| [Бах, Прелюдия из сюиты для виолончели № 1](https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_%28BWV_1007%29_Played_by_Chris.ogg) | Fopseh | CC0 |
+| [Сати, Гимнопедия № 1](https://commons.wikimedia.org/wiki/File:Satie_Gymnopedie_No_1_performed_by_Michael_Laucke.flac) | Michael Laucke | общественное достояние |
 
 ## Почему так
 

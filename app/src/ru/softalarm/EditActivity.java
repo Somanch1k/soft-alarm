@@ -144,11 +144,14 @@ public class EditActivity extends Activity {
 
     private void fillSounds() {
         sounds.removeAllViews();
-        for (int i = 0; i <= Synth.IDS.length; i++) {
-            final boolean own = i == Synth.IDS.length; final String id = own ? "file" : Synth.IDS[i]; boolean on = a.sound.equals(id);
+        for (int i = 0; i <= Songs.RES.length + Synth.IDS.length; i++) {
+            final int n = i - Songs.RES.length; final boolean own = n == Synth.IDS.length; final String id = own ? "file" : n < 0 ? Songs.IDS.get(i) : Synth.IDS[n];
+            if (n == 0) gap(sounds, Ui.text(this, "Звуки природы и свой файл", 14, Ui.DIM), 14);
+            boolean on = a.sound.equals(id);
             LinearLayout r = Ui.row(this); r.setMinimumHeight(Ui.dp(this, 52)); r.setBackground(Ui.tap(this, 0, 12)); Ui.role(r); r.setSelected(on);
             LinearLayout t = Ui.col(this);
-            t.addView(Ui.text(this, own ? "Своя мелодия" : Synth.NAMES[i], 16, on ? Ui.ACC : Ui.TEXT));
+            t.addView(Ui.text(this, own ? "Своя мелодия" : n < 0 ? Songs.NAMES[i] : Synth.NAMES[n], 16, on ? Ui.ACC : Ui.TEXT));
+            if (n < 0) t.addView(Ui.text(this, Songs.WHO[i], 13, Ui.DIM));
             if (own && !a.uriName.isEmpty()) t.addView(Ui.text(this, a.uriName, 13, Ui.DIM));
             r.addView(t, new LinearLayout.LayoutParams(0, Ui.WRAP, 1));
             if (on) r.addView(Ui.icon(this, R.drawable.ic_check, Ui.ACC, "Выбрано", null));
