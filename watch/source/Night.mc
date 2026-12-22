@@ -4,7 +4,6 @@ import Toybox.Math;
 import Toybox.Time;
 import Toybox.Timer;
 import Toybox.System;
-import Toybox.Attention;
 import Toybox.Communications;
 import Toybox.WatchUi;
 
@@ -40,7 +39,6 @@ class Night {
     private var _py as Number = 0;
     private var _pz as Number = 0;
     private var _have as Boolean = false;
-    private var _quiet as Boolean = false;
 
     function start() as Void {
         _min = Time.now().value() / 60;
@@ -90,10 +88,9 @@ class Night {
         if (info != null && info.heartRate != null) { hr = info.heartRate as Number; _hrSum += hr; _hrN++; }
         var now = Time.now().value();
         if (now / 60 != _min) { closeMinute(); _min = now / 60; WatchUi.requestUpdate(); }
-        // Телефон молчит, а время подъёма прошло: часы вибрируют сами
+        // Телефон молчит, а время подъёма прошло: часы сами показывают экран подъёма
         if (wake > 0 && ring == 0 && now >= wake && now < wake + 600 && now - linkedAt > 180) { ring = 100; WatchUi.requestUpdate(); }
         else if (ring > 0 && now - linkedAt > 180 && (now < wake || now >= wake + 600)) { ring = 0; WatchUi.requestUpdate(); }
-        if (ring >= 60 && !_quiet) { buzz(); }
         if (now - _lastTry >= _every) { send(); }
     }
 
@@ -106,17 +103,10 @@ class Night {
         _move = 0.0; _moveN = 0; _hrSum = 0; _hrN = 0; _sq = 0.0; _sqN = 0;
     }
 
-    private function buzz() as Void {
-        if (Attention has :vibrate) {
-            var p = ring >= 100 ? 100 : 25 + (ring - 60);
-            Attention.vibrate([new Attention.VibeProfile(p, 500), new Attention.VibeProfile(0, 400), new Attention.VibeProfile(p, 500)] as Array<Attention.VibeProfile>);
-        }
-    }
-
-    // Кнопка START во время звонка: телефон откладывает будильник, часы сразу замолкают
+    // Кнопка START во время звонка: телефон откладывает будильник
     function snooze() as Void {
         if (ring == 0) { return; }
-        _quiet = true; _cmd = "snooze"; _busy = false; send();
+        _cmd = "snooze"; _busy = false; send();
     }
 
     function send() as Void {
@@ -139,7 +129,7 @@ class Night {
         var i = 0;
         while (i < rows.size() && (rows[i] as Array)[0] as Number <= ack) { i++; }
         if (i > 0) { rows = rows.slice(i, null); }
-        ring = num(r["ring"]); if (ring == 0) { _quiet = false; }
+        ring = num(r["ring"]);
         wake = num(r["wake"]); wakeText = r["t"] instanceof String ? r["t"] as String : "";
         pace();
         WatchUi.requestUpdate();

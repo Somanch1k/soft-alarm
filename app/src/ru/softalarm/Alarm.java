@@ -22,7 +22,7 @@ public class Alarm {
     public int startDb = -54;
     public int volume = 70;            // проценты громкости к моменту подъёма
     public int curve = 1;              // 0 дольше тихо, 1 ровно, 2 раньше громче
-    public boolean light = true, vibrate = true, torch = false, boost = true, check = false;
+    public boolean light = true, torch = false, boost = true, check = false;
     public int snoozeMin = 9, snoozeMax = 3;
     public int task = TASK_HOLD;
     public boolean smart = false;      // искать лёгкий сон по данным часов
@@ -36,7 +36,7 @@ public class Alarm {
             return new JSONObject().put("id", id).put("enabled", enabled).put("hour", hour).put("minute", minute)
                 .put("days", days).put("label", label).put("sound", sound).put("uri", uri).put("uriName", uriName)
                 .put("rampMin", rampMin).put("startDb", startDb).put("volume", volume).put("curve", curve)
-                .put("light", light).put("vibrate", vibrate).put("torch", torch).put("boost", boost).put("check", check)
+                .put("light", light).put("torch", torch).put("boost", boost).put("check", check)
                 .put("snoozeMin", snoozeMin).put("snoozeMax", snoozeMax).put("task", task).put("smart", smart).put("smartMin", smartMin)
                 .put("exactAt", exactAt).put("savedAt", savedAt).put("doneUntil", doneUntil);
         } catch (JSONException e) { throw new RuntimeException(e); }
@@ -50,7 +50,7 @@ public class Alarm {
         a.uri = o.optString("uri"); a.uriName = o.optString("uriName");
         a.rampMin = o.optInt("rampMin", a.rampMin); a.startDb = o.optInt("startDb", a.startDb);
         a.volume = o.optInt("volume", a.volume); a.curve = o.optInt("curve", a.curve);
-        a.light = o.optBoolean("light", a.light); a.vibrate = o.optBoolean("vibrate", a.vibrate);
+        a.light = o.optBoolean("light", a.light);
         a.torch = o.optBoolean("torch"); a.boost = o.optBoolean("boost", true); a.check = o.optBoolean("check");
         a.snoozeMin = o.optInt("snoozeMin", a.snoozeMin); a.snoozeMax = o.optInt("snoozeMax", a.snoozeMax);
         a.task = o.optInt("task"); a.smart = o.optBoolean("smart"); a.smartMin = o.optInt("smartMin", a.smartMin); a.exactAt = o.optLong("exactAt");

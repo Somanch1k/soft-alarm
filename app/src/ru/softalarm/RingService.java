@@ -17,8 +17,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -175,17 +173,11 @@ public class RingService extends Service {
             if (s == null || player == null) return;
             long now = System.currentTimeMillis();
             call = am.getMode() == AudioManager.MODE_IN_CALL || am.getMode() == AudioManager.MODE_IN_COMMUNICATION;
-            float p = progress(s);
             if (now >= rampEnd && !loud) {
                 loud = true;
                 am.requestAudioFocus(focus); // чужую музыку глушим только к самому подъёму
                 foreground();
                 if (a.torch) torch(true);
-            }
-            if (a.vibrate && !call && ticks % 2 == 0 && p > 0.8f && now > taskUntil) {
-                int amp = loud ? 255 : (int) (20 + (p - 0.8f) * 5 * 120);
-                getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(loud ? 600 : 180, amp),
-                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
             }
             if (a.boost && loud && now - rampEnd > (boosts + 2) * 30_000L) { boosts++; Volume.louder(RingService.this); }
             if (now - rampEnd > GIVE_UP) { finish("missed"); quit(); return; }
@@ -228,11 +220,10 @@ public class RingService extends Service {
         Scheduler.all(this);
     }
 
-    /** Останавливает звук, свет и вибрацию. */
+    /** Останавливает звук и свет. */
     private void hush() {
         h.removeCallbacks(tick);
         if (player != null) { player.stop(); player = null; }
-        getSystemService(Vibrator.class).cancel();
         torch(false);
         if (focus != null) am.abandonAudioFocusRequest(focus);
         Volume.restore(this);

@@ -108,7 +108,6 @@ public class EditActivity extends Activity {
 
         k = Ui.card(this); k.addView(Ui.head(this, "Помощь в пробуждении"));
         gap(k, Ui.toggle(this, "Рассвет на экране", "Экран медленно светлеет от тёмно-красного до яркого. Положите телефон экраном вверх и на зарядку", a.light, x -> a.light = x), 6);
-        gap(k, Ui.toggle(this, "Вибрация", "Слабая ближе к концу, сильная в момент подъёма", a.vibrate, x -> a.vibrate = x), 0);
         gap(k, Ui.toggle(this, "Фонарик", "Включится в момент подъёма", a.torch, x -> a.torch = x), 0);
         gap(k, Ui.toggle(this, "Громче, если не просыпаюсь", "Через минуту после подъёма звук станет расти до максимума", a.boost, x -> a.boost = x), 0);
         l.addView(k);
