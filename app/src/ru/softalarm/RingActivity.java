@@ -14,7 +14,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -34,7 +33,7 @@ import java.util.Random;
 /** Экран звонка поверх блокировки: рассвет, кнопки, задания и «доброе утро». */
 public class RingActivity extends Activity implements SensorEventListener {
     static volatile boolean visible;
-    private static final int MAIN = 0, TASK = 1, MORNING = 2, NIGHT = 0xFF3B2029; // приглушённая кнопка, чтобы не светить в глаза
+    private static final int MAIN = 0, TASK = 1, MORNING = 2, NIGHT = 0xFF3B2029, BAD = 0xFFFF9C8F; // приглушённая кнопка, чтобы не светить в глаза
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private DawnView sky; private TextView clock, status; private LinearLayout panel; private int mode = MAIN; private String shape = "";
@@ -132,9 +131,9 @@ public class RingActivity extends Activity implements SensorEventListener {
             TextView k = key(g, s, v -> {
                 calm();
                 if (s.equals("Стереть")) in.setLength(0);
-                else if (s.equals("Готово")) { if (in.toString().equals(ans)) { if (++step == 3) off(); else task(); return; } in.setLength(0); v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); }
+                else if (s.equals("Готово")) { if (in.toString().equals(ans)) { if (++step == 3) off(); else task(); return; } in.setLength(0); draw.run(); q.setTextColor(BAD); return; }
                 else if (in.length() < 3) in.append(s);
-                draw.run();
+                q.setTextColor(Ui.TEXT); draw.run();
             });
             if (s.length() > 1) { k.setTextSize(14); k.setPadding(0, 0, 0, 0); }
         }
@@ -146,7 +145,7 @@ public class RingActivity extends Activity implements SensorEventListener {
         for (int v : n) key(g, String.valueOf(v), k -> {
             calm();
             if (v == next[0]) { k.setVisibility(View.INVISIBLE); if (++next[0] == 10) { if (++step == 2) off(); else task(); } }
-            else k.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            else { TextView t = (TextView) k; int was = t.getCurrentTextColor(); if (was != BAD) { t.setTextColor(BAD); h.postDelayed(() -> t.setTextColor(was), 500); } }
         });
     }
 
