@@ -2,22 +2,31 @@ package ru.softalarm;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
+import android.graphics.Path;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.view.View;
 
-/** Небо: ночь, красная заря, рассвет, светлое утро. */
+/** Рассвет: тот же клин, что на главном экране, раскрывается из точки у края, пока не зальёт светом весь экран. Цифры на границе меняют цвет. */
 class DawnView extends View {
     private static final float[] AT = {0, .3f, .55f, .8f, 1};
-    private static final int[] TOP = {0xFF05060C, 0xFF160B1C, 0xFF4B2546, 0xFFE59A6A, 0xFFFFE3B8};
-    private static final int[] LOW = {0xFF0D0810, 0xFF4A1512, 0xFFC25A3A, 0xFFFFC27D, 0xFFFFF6E2};
-    private float p; private final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG); private final float[] st = new float[120];
+    private static final int[] LIGHT = {0xFF3A1512, 0xFF8E3527, 0xFFE8806A, 0xFFF6DF7E, 0xFFFFF6D2};
+    private static final int NIGHT = 0xFF081A1A;
+    private float p; private String time = "", say = ""; private int top;
+    boolean compact; // во время задания время уменьшается, чтобы не мешать панели
+    private final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG); private final TextPaint big = new TextPaint(Paint.ANTI_ALIAS_FLAG), small = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    DawnView(Context c) { super(c); java.util.Random r = new java.util.Random(4); for (int i = 0; i < st.length; i++) st[i] = r.nextFloat(); }
+    DawnView(Context c) {
+        super(c); big.setTypeface(Ui.num(c)); small.setTypeface(Ui.font(c, true)); small.setTextSize(21 * getResources().getDisplayMetrics().scaledDensity);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    }
 
-    void set(float v) { p = v; invalidate(); }
+    void set(float v, String time, String say) { p = v; this.time = time; this.say = say; setContentDescription(time + ". " + say); invalidate(); }
+
+    /** Высота строки состояния, чтобы время не попало под неё. */
+    void top(int px) { if (top != px) { top = px; invalidate(); } }
 
     static int mix(int a, int b, float t) {
         int r = 0xFF;
@@ -25,23 +34,26 @@ class DawnView extends View {
         return r;
     }
 
-    private static int at(int[] c, float p) {
-        for (int i = 1; i < AT.length; i++) if (p <= AT[i]) return mix(c[i - 1], c[i], (p - AT[i - 1]) / (AT[i] - AT[i - 1]));
-        return c[c.length - 1];
+    private static int at(float p) {
+        for (int i = 1; i < AT.length; i++) if (p <= AT[i]) return mix(LIGHT[i - 1], LIGHT[i], (p - AT[i - 1]) / (AT[i] - AT[i - 1]));
+        return LIGHT[LIGHT.length - 1];
     }
 
     @Override protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
-        q.setShader(new LinearGradient(0, 0, 0, h, at(TOP, p), at(LOW, p), Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, q); q.setShader(null);
-        float star = Math.max(0, 1 - p / .45f);
-        for (int i = 0; i + 2 < st.length && star > 0; i += 3) { q.setColor(0xFFF3EEE6); q.setAlpha((int) (star * (50 + 120 * st[i + 2]))); c.drawCircle(st[i] * w, st[i + 1] * h * .6f, (.6f + st[i + 2]) * d, q); }
-        q.setAlpha(255);
-        if (p > .25f) {
-            float u = (p - .25f) / .75f, cy = h * (1.02f - .42f * u), r = w * .2f, glow = r * (2.2f + 2 * u);
-            int a = (int) (200 * Math.min(1, u * 1.6f));
-            q.setShader(new RadialGradient(w / 2, cy, glow, new int[]{a << 24 | 0xFFE2AE, 0x00FFE2AE}, null, Shader.TileMode.CLAMP)); c.drawCircle(w / 2, cy, glow, q); q.setShader(null);
-            q.setColor(mix(0xFFE0603A, 0xFFFFFBEF, u)); c.drawCircle(w / 2, cy, r, q);
-        }
-        SkyHeader.hills(c, q, w, h, h * .8f, new int[]{mix(at(LOW, p), 0xFF1A1020, .30f - .12f * p), mix(at(LOW, p), 0xFF1A1020, .55f - .3f * p), mix(at(LOW, p), 0xFF120A16, .78f - .4f * p)}, 22 * d);
+        float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density, pad = 24 * d;
+        big.setTextSize(Big.fit(big, time.isEmpty() ? "00:00" : time, w - 2 * pad, compact ? h * .1f : h * .28f)); float cap = big.getTextSize() * .655f, base = top + (compact ? 20 : 48) * d + cap, mid = base - cap / 2;
+        // угол раскрытия от едва заметной щели до полной плоскости
+        double ang = Math.toRadians(.4 + 89.6 * Math.pow(p, .85)); float r = (w + h) * 2, x = (float) Math.cos(ang) * r, y = (float) Math.sin(ang) * r; Path k = new Path();
+        k.moveTo(0, mid - d); k.lineTo(x, mid - y); k.lineTo(r, mid - y); k.lineTo(r, mid + y); k.lineTo(x, mid + y); k.lineTo(0, mid + d); k.close();
+        c.drawColor(NIGHT); q.setColor(at(p)); c.drawPath(k, q);
+        c.save(); c.clipOutPath(k); text(c, pad, base, Ui.TEXT, w); c.restore();
+        c.save(); c.clipPath(k); text(c, pad, base, p < .42f ? Ui.TEXT : Ui.ON_ACC, w); c.restore();
+    }
+
+    private void text(Canvas c, float x, float base, int color, float w) {
+        big.setColor(color); small.setColor(color); c.drawText(time, x - big.getTextSize() * .02f, base, big);
+        if (compact) return;
+        StaticLayout l = StaticLayout.Builder.obtain(say, 0, say.length(), small, (int) (w - 2 * x)).setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0, 1.15f).build();
+        c.save(); c.translate(x, base + 24 * getResources().getDisplayMetrics().density); l.draw(c); c.restore();
     }
 }

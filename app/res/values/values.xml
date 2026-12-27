@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Мягкий будильник</string>
-    <color name="bg">#10131F</color>
-    <color name="icon_bg">#2B2F55</color>
-    <color name="accent">#FFB27A</color>
+    <color name="bg">#0C302C</color>
+    <color name="accent">#F6DF7E</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
+        <item name="android:fontFamily">@font/text</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorPrimary">@color/bg</item>
-        <item name="android:colorControlNormal">#3A4160</item>
+        <item name="android:colorControlNormal">#5B8F8A</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:alertDialogTheme">@style/Dlg</item>
     </style>
     <style name="Dlg" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/text</item>
         <item name="android:colorAccent">@color/accent</item>
-        <item name="android:colorBackground">#1D2236</item>
+        <item name="android:colorBackground">#1C4A44</item>
         <item name="android:windowBackground">@drawable/dlg_bg</item>
     </style>
 </resources>

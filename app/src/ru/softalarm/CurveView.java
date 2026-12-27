@@ -2,44 +2,37 @@ package ru.softalarm;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.Shader;
 import android.view.View;
 
-/** График: как громкость растёт от начала тихой фазы до подъёма. */
+/**
+ * Клин громкости. В нотах знак «<» значит «играть всё громче». Здесь его край повторяет настоящую кривую будильника:
+ * чем выше клин в этом месте, тем громче звук в эту минуту.
+ */
 class CurveView extends View {
-    Alarm a; long wake; float mark = -1;
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final boolean small;
+    Alarm a; long from, wake; float mark = -1; // mark: какая доля тихой фазы уже прошла
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final float pad;
 
-    CurveView(Context c, Alarm a, long wake, boolean small) { super(c); this.a = a; this.wake = wake; this.small = small; }
+    /** pad: отступ подписей слева и справа в dp, сам клин доходит до правого края. */
+    CurveView(Context c, Alarm a, long wake, float pad) { super(c); this.a = a; this.wake = wake; this.pad = Ui.dp(c, pad); }
 
     @Override protected void onDraw(Canvas c) {
-        float d = getResources().getDisplayMetrics().density, w = getWidth(), top = 6 * d, bot = getHeight() - (small ? 2 * d : 24 * d);
-        // справа оставляем место, где громкость уже полная
-        float end = w * 0.86f;
-        Path line = new Path();
+        float d = getResources().getDisplayMetrics().density, w = getWidth(), bot = getHeight() - 30 * d, mid = bot / 2, end = pad + (w - pad) * .8f, thin = .8f * d;
+        Path q = new Path(); float[] y = new float[61];
         for (int i = 0; i <= 60; i++) {
-            float q = i / 60f, lvl = 1 - Alarm.db(q, a.curve, a.startDb) / -60f;
-            if (a.rampMin == 0) lvl = i == 60 ? 1 : 0;
-            float x = q * end, y = bot - lvl * (bot - top);
-            if (i == 0) line.moveTo(x, y); else line.lineTo(x, y);
+            float lvl = 1 - Alarm.db(i / 60f, a.curve, a.startDb) / -60f;
+            y[i] = a.rampMin == 0 ? thin : Math.max(thin, (float) Math.pow(lvl, 1.6) * mid);
         }
-        line.lineTo(w, top);
-        Path fill = new Path(line); fill.lineTo(w, bot); fill.lineTo(0, bot); fill.close();
-        p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(0, 0, w, 0, new int[]{0x223E4A86, 0x55A0527A, 0x99FFB27A}, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP));
-        c.drawPath(fill, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth((small ? 1.8f : 2.6f) * d); p.setStrokeCap(Paint.Cap.ROUND);
-        p.setShader(new LinearGradient(0, 0, w, 0, new int[]{0xFF6F7DC4, 0xFFD07F9A, 0xFFFFC593}, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP));
-        c.drawPath(line, p); p.setShader(null);
-        if (mark >= 0) { p.setColor(Ui.TEXT); p.setStrokeWidth(1.5f * d); c.drawLine(mark * end, top, mark * end, bot, p); }
-        if (small) return;
-        p.setStyle(Paint.Style.FILL); p.setColor(Ui.DIM); p.setTextSize(12.5f * getResources().getDisplayMetrics().scaledDensity);
-        float ty = getHeight() - 5 * d;
-        c.drawText(Scheduler.hm(wake - a.rampMin * 60_000L) + " тишина", 0, ty, p);
-        p.setTextAlign(Paint.Align.RIGHT); p.setColor(Ui.ACC); c.drawText(Scheduler.hm(wake) + " подъём", w, ty, p); p.setTextAlign(Paint.Align.LEFT);
+        q.moveTo(pad, mid - y[0]);
+        for (int i = 1; i <= 60; i++) q.lineTo(pad + (end - pad) * i / 60, mid - y[i]);
+        q.lineTo(end, 0); q.lineTo(w, 0); q.lineTo(w, bot); q.lineTo(end, bot);
+        for (int i = 60; i >= 0; i--) q.lineTo(pad + (end - pad) * i / 60, mid + y[i]);
+        q.close(); p.setColor(Ui.ACC); c.drawPath(q, p);
+        if (mark >= 0) { float x = pad + (end - pad) * Math.min(1, mark); p.setColor(Ui.PINK); c.drawRect(x - 1.5f * d, 0, x + 1.5f * d, bot, p); }
+        if (wake == 0) return;
+        p.setTypeface(Ui.font(getContext(), false)); p.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity); float ty = getHeight() - 7 * d;
+        p.setColor(Ui.DIM); if (a.rampMin > 0) c.drawText(Scheduler.hm(from > 0 ? from : wake - a.rampMin * 60_000L) + " едва слышно", pad, ty, p);
+        p.setColor(Ui.TEXT); p.setTextAlign(Paint.Align.RIGHT); c.drawText(Scheduler.hm(wake) + " подъём", w - pad, ty, p); p.setTextAlign(Paint.Align.LEFT);
     }
 }

@@ -17,7 +17,7 @@ class Notes {
         make(nm, CH_CHECK, "Проверка после подъёма", NotificationManager.IMPORTANCE_HIGH, true);
         make(nm, CH_BED, "Напоминание о сне", NotificationManager.IMPORTANCE_DEFAULT, true);
         make(nm, CH_SLEEP, "Звуки для засыпания", NotificationManager.IMPORTANCE_LOW, false);
-        return new Notification.Builder(c, ch).setSmallIcon(R.drawable.ic_alarm).setColor(0xFFFFB27A);
+        return new Notification.Builder(c, ch).setSmallIcon(R.drawable.ic_alarm).setColor(0xFF1F6B66);
     }
 
     private static void make(NotificationManager nm, String id, String name, int imp, boolean sound) {

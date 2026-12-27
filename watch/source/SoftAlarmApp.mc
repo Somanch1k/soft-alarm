@@ -22,7 +22,7 @@ class NightView extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         var w = dc.getWidth(); var h = dc.getHeight(); var c = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var loud = _n.ring >= 60;
-        dc.setColor(Graphics.COLOR_BLACK, loud ? 0xFFAA55 : Graphics.COLOR_BLACK); dc.clear();
+        dc.setColor(Graphics.COLOR_BLACK, loud ? 0xFFFFAA : Graphics.COLOR_BLACK); dc.clear();
         var main = loud ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE; var dim = loud ? Graphics.COLOR_BLACK : Graphics.COLOR_LT_GRAY;
         var t = System.getClockTime();
         dc.setColor(main, Graphics.COLOR_TRANSPARENT);
@@ -34,7 +34,7 @@ class NightView extends WatchUi.View {
             dc.drawText(w / 2, h * 80 / 100, Graphics.FONT_XTINY, s(Rez.Strings.Snooze), c);
             return;
         }
-        dc.setColor(0xFFAA55, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0xFFFF55, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, h * 66 / 100, Graphics.FONT_SMALL, _n.wake > 0 ? s(Rez.Strings.Wake) + " " + _n.wakeText : _n.linkedAt > 0 ? s(Rez.Strings.NoAlarm) : s(Rez.Strings.Later), c);
         dc.setColor(dim, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, h * 80 / 100, Graphics.FONT_XTINY, linked ? s(Rez.Strings.Linked) : _n.linkedAt > 0 ? s(Rez.Strings.Later) : s(Rez.Strings.NoLink), c);

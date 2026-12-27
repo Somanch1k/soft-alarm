@@ -10,7 +10,7 @@ for d in ("gen", "cls", "dex"): os.makedirs(os.path.join(O, d))
 p = lambda *a: os.path.join(O, *a)
 run(BT + "/aapt2.exe", "compile", "--dir", APP + "/res", "-o", p("res.zip"))
 run(BT + "/aapt2.exe", "link", "-o", p("a.apk"), "-I", JAR, "--manifest", APP + "/AndroidManifest.xml", "--java", p("gen"),
-    "--min-sdk-version", 26, "--target-sdk-version", 35, "--version-code", 3, "--version-name", "1.2", "-0", ".flac", "-0", ".ogg", p("res.zip"))
+    "--min-sdk-version", 26, "--target-sdk-version", 35, "--version-code", 4, "--version-name", "1.3", "-0", ".flac", "-0", ".ogg", p("res.zip"))
 src = glob.glob(APP + "/src/**/*.java", recursive=True) + glob.glob(p("gen") + "/**/*.java", recursive=True)
 run(J + "/javac.exe", "-encoding", "UTF-8", "-nowarn", "-source", 11, "-target", 11, "-classpath", JAR, "-d", p("cls"), *src)
 run(J + "/java.exe", "-cp", BT + "/lib/d8.jar", "com.android.tools.r8.D8", "--release", "--min-api", 26, "--lib", JAR, "--output", p("dex"),
